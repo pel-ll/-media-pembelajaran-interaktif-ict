@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siklus Akuntansi Perusahaan Dagang</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--tx:#0f1f3d;--mut:#5b6b85;--bd:#e0e7f1;--navy:#0b2447;--pri:#0b2447;--acc:#10b981;--sky:#38bdf8;--soft:#eaf2fb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1220;--card:#121c33;--tx:#e6edf8;--mut:#93a4c0;--bd:#24324f;--pri:#2563eb;--soft:#17243f;color-scheme:dark}}
+html,body{height:100%}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:1rem}
+.soft{background:var(--soft);border-radius:.75rem}
+.mut{color:var(--mut)}
+.btn{padding:.6rem 1.1rem;border-radius:.7rem;font-weight:600;transition:.2s;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px #0002}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--pri);color:#fff;border-color:transparent}
+.grn{background:var(--acc);color:#fff;border-color:transparent}
+.fade{animation:f .35s ease}
+@keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pulse2{0%,100%{box-shadow:0 0 0 0 #10b98188}50%{box-shadow:0 0 0 8px #10b98100}}
+.pl{animation:pulse2 1.2s infinite}
+input,select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:.6rem;padding:.55rem .7rem;width:100%}
+.bar{height:.6rem;background:var(--bd);border-radius:9px;overflow:hidden}.bar>div{height:100%;background:linear-gradient(90deg,var(--sky),var(--acc));transition:width .6s}
+.hero{background:linear-gradient(135deg,#0b2447,#19376d 60%,#0e7490);color:#fff;border-radius:1.25rem}
+.nav a{display:flex;gap:.6rem;align-items:center;padding:.6rem .8rem;border-radius:.7rem;cursor:pointer;white-space:nowrap;color:var(--mut);font-weight:500}
+.nav a:hover{background:var(--soft)}.nav a.on{background:var(--pri);color:#fff}
+
+.gcard{background:#13294f;border:1px solid #24427a;border-radius:16px;padding:16px}
+.gbtn{background:#f5c542;color:#0b1b3a;font-weight:700;border-radius:12px;padding:8px 16px}
+.gbtn2{background:#1f3b6e;border-radius:12px;padding:8px 16px}
+.gbtn:disabled{opacity:.4}
+.ok{background:#14532d!important;border-color:#22c55e!important}
+.bad{background:#7f1d1d!important}
+.gm select,.gm input{background:#0b1b3a;border:1px solid #3b5a96;border-radius:8px;padding:6px;width:100%;color:#fff}
+.fly{position:fixed;left:50%;top:40%;font-size:28px;font-weight:800;color:#f5c542;animation:fly 1.2s forwards;pointer-events:none;z-index:50}
+@keyframes fly{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+.gm .pop{animation:pop .5s}@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.bkt{min-height:70px;border:2px dashed #3b5a96;border-radius:12px;padding:8px}
+.chip{background:#1f3b6e;border-radius:10px;padding:6px 10px;margin:3px;display:inline-block;cursor:grab}
+.sel{outline:2px solid #f5c542}
+.gm{background:#0b1b3a;color:#f1f5f9;border-radius:1.25rem;padding:12px;font-family:system-ui,sans-serif}.gm h1,.gm h2,.gm h3{margin:0}.gm button{cursor:pointer}.gm button:disabled{cursor:not-allowed}
+</style></head>
+<body><div id="root"></div>
+<script>
+const h=htm.bind(React.createElement);const{useState,useEffect,useRef}=React;
+const rp=n=>(n<0?"-":"")+"Rp"+Math.abs(Number(n)||0).toLocaleString("id-ID");
+const KEY="sad-v1";
+const init={read:[],stages:[],sim:{},game:null};
+const load=()=>{try{return{...init,...JSON.parse(localStorage.getItem(KEY))}}catch(e){return init}};
+
+const MATERI=[
+{t:"Pengertian Perusahaan Dagang",i:"🏪",p:["Perusahaan dagang adalah perusahaan yang kegiatan utamanya membeli barang dari pemasok lalu menjualnya kembali kepada pelanggan tanpa mengubah bentuk barang.","Contoh: toko kelontong, minimarket, toko elektronik, grosir.","Laba diperoleh dari selisih harga jual dan harga beli, dikurangi beban operasional."]},
+{t:"Pengertian Siklus Akuntansi",i:"🔄",p:["Siklus akuntansi adalah rangkaian proses pencatatan, penggolongan, peringkasan, dan pelaporan transaksi keuangan dalam satu periode.","Dimulai dari bukti transaksi dan berakhir pada neraca saldo setelah penutupan, lalu berulang di periode berikutnya.","Tujuannya menghasilkan laporan keuangan yang akurat dan dapat dipertanggungjawabkan."]},
+{t:"Karakteristik Perusahaan Dagang",i:"🧾",p:["Memiliki akun persediaan barang dagang.","Memiliki akun khusus: pembelian, penjualan, retur, potongan, dan beban angkut.","Menghitung harga pokok penjualan (HPP) untuk menentukan laba kotor.","Laporan laba rugi memuat penjualan, HPP, laba kotor, beban operasional, dan laba bersih.","Arus barang: pemasok → perusahaan → pelanggan."]},
+{t:"Tahapan Siklus Akuntansi",i:"🪜",p:["1. Identifikasi transaksi (bukti transaksi)","2. Pencatatan jurnal","3. Posting ke buku besar","4. Neraca saldo","5. Jurnal penyesuaian","6. Neraca saldo setelah penyesuaian","7. Penyusunan laporan keuangan","8. Jurnal penutup","9. Neraca saldo setelah penutupan","Buka halaman Alur Siklus untuk diagram interaktif."]},
+{t:"Jenis Jurnal Perusahaan Dagang",i:"📒",p:["Jurnal umum: mencatat semua transaksi, termasuk penyesuaian dan penutup.","Jurnal khusus: jurnal penjualan (penjualan kredit), jurnal pembelian (pembelian kredit), jurnal penerimaan kas, dan jurnal pengeluaran kas.","Jurnal khusus mempercepat pencatatan transaksi yang sering berulang."]},
+{t:"Akun-akun Penting",i:"🗂️",p:["Aset: Kas, Piutang Usaha, Persediaan Barang Dagang, Perlengkapan, Peralatan.","Kewajiban: Utang Usaha, Utang Gaji.","Modal: Modal Pemilik, Prive, Ikhtisar Laba Rugi.","Pendapatan: Penjualan, Retur Penjualan (kontra), Potongan Penjualan (kontra).","Biaya terkait barang: Pembelian, Beban Angkut Pembelian, Retur Pembelian (kontra), Potongan Pembelian (kontra).","Beban: Beban Gaji, Beban Listrik, Beban Sewa, Beban Perlengkapan."]},
+{t:"Metode Persediaan",i:"📦",p:["Periodik: persediaan tidak diperbarui setiap transaksi. Pembelian dicatat di akun Pembelian, persediaan akhir dihitung lewat stok opname pada akhir periode.","Perpetual: setiap pembelian dan penjualan langsung memperbarui akun Persediaan Barang Dagang. HPP tercatat setiap kali penjualan terjadi.","Simulasi di website ini memakai metode periodik."]},
+{t:"Rumus Penting",i:"🧮",p:["Pembelian Bersih = Pembelian + Beban Angkut − Retur Pembelian − Potongan Pembelian","HPP = Persediaan Awal + Pembelian Bersih − Persediaan Akhir","Penjualan Bersih = Penjualan − Retur Penjualan − Potongan Penjualan","Laba Kotor = Penjualan Bersih − HPP","Coba hitung otomatis di halaman Rumus."]},
+{t:"Laporan Keuangan",i:"📊",p:["Laporan Laba Rugi: penjualan bersih, HPP, laba kotor, beban, laba bersih.","Laporan Perubahan Modal: modal awal + laba bersih − prive = modal akhir.","Laporan Posisi Keuangan (Neraca): aset = kewajiban + modal.","Laporan Arus Kas: arus kas operasi, investasi, dan pendanaan."]}];
+
+const STAGES=[
+{n:"Transaksi",i:"🧾",d:"Peristiwa keuangan yang memengaruhi harta, utang, atau modal dan didukung bukti seperti faktur, kuitansi, nota.",t:"Memastikan hanya transaksi sah yang dicatat.",c:"Faktur pembelian barang dagang Rp2.000.000 dari PT Maju."},
+{n:"Jurnal",i:"📒",d:"Pencatatan transaksi secara kronologis dengan format debit dan kredit.",t:"Mencatat transaksi secara berurutan dan lengkap.",c:"Pembelian Rp2.000.000 (D) / Kas Rp2.000.000 (K)."},
+{n:"Buku Besar",i:"📚",d:"Kumpulan akun tempat jurnal dipindahkan (diposting) per akun.",t:"Mengetahui saldo setiap akun.",c:"Akun Kas: debit setoran modal, kredit pembelian tunai, dst."},
+{n:"Neraca Saldo",i:"⚖️",d:"Daftar saldo semua akun buku besar pada waktu tertentu.",t:"Memeriksa total debit sama dengan total kredit.",c:"Total debit Rp15.000.000 = total kredit Rp15.000.000."},
+{n:"Jurnal Penyesuaian",i:"🛠️",d:"Jurnal pada akhir periode agar akun sesuai kondisi sebenarnya (prinsip akrual).",t:"Menyesuaikan pendapatan dan beban ke periode yang tepat.",c:"Beban perlengkapan: pemakaian perlengkapan Rp150.000."},
+{n:"Neraca Saldo Setelah Penyesuaian",i:"✅",d:"Neraca saldo yang disusun lagi setelah jurnal penyesuaian diposting.",t:"Memastikan saldo akun siap untuk laporan keuangan.",c:"Saldo Perlengkapan turun, Beban Perlengkapan muncul."},
+{n:"Laporan Keuangan",i:"📊",d:"Laporan laba rugi, perubahan modal, posisi keuangan, dan arus kas.",t:"Memberi informasi kinerja dan posisi keuangan bagi pengguna.",c:"Laba kotor Rp1.200.000, laba bersih Rp900.000."},
+{n:"Jurnal Penutup",i:"🔒",d:"Jurnal untuk menutup akun nominal (pendapatan, beban, prive) ke Ikhtisar Laba Rugi dan modal.",t:"Menolkan akun nominal agar siap dipakai periode berikutnya.",c:"Penjualan (D) / Ikhtisar Laba Rugi (K)."},
+{n:"Neraca Saldo Setelah Penutupan",i:"🏁",d:"Daftar saldo akun riil (aset, kewajiban, modal) setelah penutupan.",t:"Memastikan hanya akun riil yang tersisa dan saldo seimbang.",c:"Hanya Kas, Persediaan, Utang, dan Modal yang bersaldo."}];
+
+const AKUN=["Kas","Piutang Usaha","Persediaan Barang Dagang","Utang Usaha","Modal Pemilik","Penjualan","Pembelian","Retur Pembelian","Beban Listrik"];
+const TRX=[
+{s:"Pemilik menyetorkan modal Rp10.000.000.",d:"Kas",k:"Modal Pemilik",v:10000000,e:"Kas (aset) bertambah, dicatat di debit. Modal pemilik bertambah, dicatat di kredit."},
+{s:"Membeli barang dagang secara tunai Rp2.000.000.",d:"Pembelian",k:"Kas",v:2000000,e:"Metode periodik: pembelian dicatat di akun Pembelian (debit). Kas berkurang (kredit)."},
+{s:"Membeli barang dagang secara kredit Rp1.500.000.",d:"Pembelian",k:"Utang Usaha",v:1500000,e:"Pembelian bertambah (debit). Karena belum dibayar, timbul Utang Usaha (kredit)."},
+{s:"Menjual barang dagang secara tunai Rp3.000.000.",d:"Kas",k:"Penjualan",v:3000000,e:"Kas bertambah (debit) dan pendapatan Penjualan bertambah (kredit)."},
+{s:"Membayar beban listrik Rp300.000.",d:"Beban Listrik",k:"Kas",v:300000,e:"Beban bertambah di debit, Kas berkurang di kredit."},
+{s:"Mengembalikan barang kepada pemasok Rp200.000 (dikurangkan dari utang).",d:"Utang Usaha",k:"Retur Pembelian",v:200000,e:"Utang berkurang (debit). Retur Pembelian adalah akun kontra Pembelian, bersaldo kredit."}];
+
+const QZ=[
+["Pengertian","Kegiatan utama perusahaan dagang adalah...",["Memproduksi barang jadi","Membeli dan menjual kembali barang tanpa mengubah bentuknya","Menyediakan jasa konsultasi","Mengolah bahan baku"],1,"Perusahaan dagang membeli lalu menjual kembali barang tanpa diolah."],
+["Siklus","Tahap yang dilakukan setelah pencatatan jurnal adalah...",["Neraca saldo","Jurnal penutup","Posting ke buku besar","Laporan keuangan"],2,"Urutan: transaksi → jurnal → posting ke buku besar → neraca saldo."],
+["Siklus","Tujuan utama jurnal penyesuaian adalah...",["Menolkan akun nominal","Menyesuaikan akun dengan kondisi sebenarnya di akhir periode","Mencatat transaksi harian","Menyusun neraca"],1,"Jurnal penyesuaian menerapkan prinsip akrual agar pendapatan dan beban sesuai periodenya."],
+["Jurnal","Pembelian barang dagang tunai (metode periodik) dijurnal...",["Kas (D) / Pembelian (K)","Pembelian (D) / Kas (K)","Persediaan (D) / Utang (K)","Kas (D) / Penjualan (K)"],1,"Pembelian bertambah di debit, Kas berkurang di kredit."],
+["Persediaan","Pada metode perpetual, persediaan barang dagang...",["Hanya dihitung akhir tahun","Diperbarui setiap terjadi pembelian dan penjualan","Tidak dicatat","Dicatat di akun Pembelian"],1,"Perpetual memperbarui akun persediaan secara terus-menerus."],
+["HPP","Persediaan awal Rp5 juta, pembelian bersih Rp20 juta, persediaan akhir Rp4 juta. HPP-nya...",["Rp19 juta","Rp21 juta","Rp29 juta","Rp25 juta"],1,"HPP = 5 + 20 − 4 = Rp21 juta."],
+["HPP","Penjualan Rp50 juta, retur penjualan Rp3 juta, potongan penjualan Rp2 juta. Penjualan bersih...",["Rp45 juta","Rp47 juta","Rp50 juta","Rp55 juta"],0,"50 − 3 − 2 = Rp45 juta."],
+["HPP","Laba kotor dihitung dengan...",["Penjualan bersih − beban operasional","Penjualan bersih − HPP","Penjualan − pembelian","HPP − penjualan"],1,"Laba kotor = penjualan bersih − HPP."],
+["Laporan","Berikut yang termasuk laporan keuangan, kecuali...",["Laporan laba rugi","Laporan perubahan modal","Neraca saldo","Laporan arus kas"],2,"Neraca saldo adalah alat kontrol, bukan laporan keuangan."],
+["Jurnal","Akun yang ditutup dalam jurnal penutup adalah...",["Kas","Utang Usaha","Penjualan dan akun beban","Persediaan"],2,"Akun nominal (pendapatan, beban, prive) ditutup; akun riil dibawa ke periode berikutnya."]];
+const TOPIK={Pengertian:[0,1,2],Siklus:[3],Jurnal:[4,5],Persediaan:[6],HPP:[7],Laporan:[8]};
+const predikat=n=>n>=90?["Sangat Baik","🏆"]:n>=75?["Baik","🌟"]:n>=60?["Cukup","👍"]:["Perlu Belajar Lagi","📖"];
+
+const PAGES=[["home","Beranda","🏠"],["materi","Materi","📘"],["siklus","Alur Siklus","🔄"],["sim","Simulasi","✍️"],["rumus","Rumus","🧮"],["game","Game","🎮"],["eval","Evaluasi","📈"]];
+
+const Bar=({v})=>h`<div class="bar"><div style=${{width:v+"%"}}></div></div>`;
+const progress=p=>Math.round(p.read.length/9*40+p.stages.length/9*20+Object.keys(p.sim).length/6*20+(p.game?Object.keys(p.game.done||{}).length/9*20:0));
+
+function Home({go,p}){const pr=progress(p);return h`<div class="space-y-5 fade">
+<div class="hero p-6 md:p-10 relative overflow-hidden">
+<div class="absolute right-4 top-2 text-7xl md:text-9xl opacity-20 select-none">📒🧮📊</div>
+<p class="text-sky-300 font-semibold text-sm">E-LEARNING AKUNTANSI DASAR</p>
+<h1 class="text-3xl md:text-5xl font-extrabold mt-2 leading-tight">Siklus Akuntansi<br/>Perusahaan Dagang</h1>
+<p class="mt-3 max-w-xl text-slate-200">Pelajari alur pencatatan dari transaksi hingga neraca saldo setelah penutupan lewat materi ringkas, diagram interaktif, simulasi jurnal, kalkulator rumus, dan game interaktif.</p>
+<button class="btn grn mt-5 text-lg" onClick=${()=>go("materi")}>🚀 Mulai Belajar</button></div>
+<div class="card p-5"><div class="flex justify-between mb-2 font-semibold"><span>Progress Pembelajaran</span><span>${pr}%</span></div><${Bar} v=${pr}/></div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${[["materi","📘","Materi","9 bagian materi dasar","Materi"],["siklus","🔄","Alur Siklus","9 tahap yang bisa diklik"],["sim","✍️","Simulasi","6 transaksi, cek jurnal Anda"],["rumus","🧮","Rumus","HPP, laba kotor + kalkulator"],["game","🎮","Game Akuntansi","9 level + mini game"],["eval","📈","Evaluasi","Nilai dan rekomendasi belajar"]].map(c=>h`<button key=${c[0]} onClick=${()=>go(c[0])} class="card p-5 text-left hover:-translate-y-1 transition"><div class="text-3xl">${c[1]}</div><div class="font-bold mt-2">${c[2]}</div><div class="mut text-sm">${c[3]}</div></button>`)}</div></div>`}
+
+function Materi({p,up}){const[m,setM]=useState(0);const M=MATERI[m];
+useEffect(()=>{up(s=>s.read.includes(m)?s:{...s,read:[...s.read,m]})},[m]);
+return h`<div class="fade space-y-4"><h2 class="text-2xl font-bold">📘 Materi</h2>
+<div class="flex gap-2 overflow-x-auto pb-1">${MATERI.map((x,i)=>h`<button key=${i} onClick=${()=>setM(i)} class=${"btn !px-3 !py-1.5 text-sm shrink-0 "+(i===m?"pri":"")}>${p.read.includes(i)?"✓ ":""}${i+1}</button>`)}</div>
+<div class="card p-6 fade" key=${m}><div class="text-5xl">${M.i}</div><p class="mut text-sm mt-2">Bagian ${m+1} dari 9</p><h3 class="text-xl font-bold mb-3">${M.t}</h3>
+<ul class="space-y-2">${M.p.map((t,i)=>h`<li key=${i} class="soft p-3">${t}</li>`)}</ul></div>
+<div class="flex justify-between"><button class="btn" disabled=${m===0} onClick=${()=>setM(m-1)}>← Sebelumnya</button><button class="btn pri" disabled=${m===8} onClick=${()=>setM(m+1)}>Selanjutnya →</button></div></div>`}
+
+function Siklus({p,up}){const[s,setS]=useState(0);const[play,setPlay]=useState(false);const S=STAGES[s];
+useEffect(()=>{up(x=>x.stages.includes(s)?x:{...x,stages:[...x.stages,s]})},[s]);
+useEffect(()=>{if(!play)return;const t=setInterval(()=>setS(v=>{if(v>=8){setPlay(false);return 8}return v+1}),1800);return()=>clearInterval(t)},[play]);
+return h`<div class="fade space-y-4"><div class="flex flex-wrap justify-between items-center gap-2"><h2 class="text-2xl font-bold">🔄 Alur Siklus Akuntansi</h2>
+<button class="btn grn" onClick=${()=>{setS(0);setPlay(!play)}}>${play?"⏸ Hentikan":"▶ Putar Animasi"}</button></div>
+<div class="grid grid-cols-3 gap-2 md:gap-3">${STAGES.map((x,i)=>h`<button key=${i} onClick=${()=>{setPlay(false);setS(i)}} class=${"card p-3 text-center transition relative "+(i===s?"pl !border-emerald-500 ring-2 ring-emerald-500":"")+(i<s?" opacity-80":"")}>
+<span class="absolute top-1 left-2 text-xs mut">${i+1}</span><div class="text-2xl md:text-3xl">${x.i}</div><div class="text-xs md:text-sm font-semibold mt-1">${x.n}</div>${i<8&&h`<span class="absolute -right-2 top-1/2 -translate-y-1/2 text-emerald-500 font-bold z-10 hidden md:block">${(i+1)%3?"→":""}</span>`}</button>`)}</div>
+<div class="bar"><div style=${{width:((s+1)/9*100)+"%"}}></div></div>
+<div class="card p-6 fade" key=${s}><div class="text-4xl">${S.i}</div><h3 class="text-xl font-bold">${s+1}. ${S.n}</h3>
+<div class="grid md:grid-cols-3 gap-3 mt-3"><div class="soft p-3"><b>Pengertian</b><p class="text-sm mt-1">${S.d}</p></div><div class="soft p-3"><b>Tujuan</b><p class="text-sm mt-1">${S.t}</p></div><div class="soft p-3"><b>Contoh</b><p class="text-sm mt-1">${S.c}</p></div></div>
+<div class="mt-3 text-sm mut">${s>0?h`<p>⬅ Sebelumnya: <button class="underline font-semibold" onClick=${()=>setS(s-1)}>${STAGES[s-1].n}</button> → hasilnya menjadi dasar tahap ini.</p>`:h`<p>Tahap awal siklus.</p>`}${s<8?h`<p>➡ Selanjutnya: <button class="underline font-semibold" onClick=${()=>setS(s+1)}>${STAGES[s+1].n}</button> memakai hasil tahap ini.</p>`:h`<p>🔁 Siklus selesai, saldo akun riil menjadi saldo awal periode berikutnya.</p>`}</div></div></div>`}
+
+function Sim({p,up}){const[i,setI]=useState(0);const[d,setD]=useState("");const[k,setK]=useState("");const[n,setN]=useState("");const[r,setR]=useState(null);const T=TRX[i];
+const done=Object.keys(p.sim).length,sc=Object.values(p.sim).filter(Boolean).length;
+const cek=()=>{const ok=d===T.d&&k===T.k&&Number(n)===T.v;setR(ok);up(s=>({...s,sim:{...s.sim,[i]:ok}}))};
+const go=j=>{setI(j);setD("");setK("");setN("");setR(null)};
+return h`<div class="fade space-y-4"><div class="flex flex-wrap justify-between items-center gap-2"><h2 class="text-2xl font-bold">✍️ Simulasi Transaksi</h2><div class="font-semibold">Skor: ${sc}/6 · Dijawab: ${done}/6</div></div>
+<div class="flex gap-2">${TRX.map((x,j)=>h`<button key=${j} onClick=${()=>go(j)} class=${"btn !px-3 !py-1.5 "+(j===i?"pri":"")}>${p.sim[j]===true?"✅":p.sim[j]===false?"❌":j+1}</button>`)}</div>
+<div class="card p-6"><p class="mut text-sm">Transaksi ${i+1} (metode periodik)</p><p class="text-lg font-semibold mb-4">${T.s}</p>
+<div class="grid md:grid-cols-3 gap-3"><label class="text-sm font-semibold">Akun Debit<select value=${d} onChange=${e=>setD(e.target.value)}><option value="">Pilih akun</option>${AKUN.map(a=>h`<option key=${a}>${a}</option>`)}</select></label>
+<label class="text-sm font-semibold">Akun Kredit<select value=${k} onChange=${e=>setK(e.target.value)}><option value="">Pilih akun</option>${AKUN.map(a=>h`<option key=${a}>${a}</option>`)}</select></label>
+<label class="text-sm font-semibold">Nominal (Rp)<input type="number" inputMode="numeric" value=${n} onChange=${e=>setN(e.target.value)} placeholder="contoh 2000000"/></label></div>
+<div class="flex gap-2 mt-4 flex-wrap"><button class="btn pri" disabled=${!d||!k||!n||r!==null} onClick=${cek}>Periksa Jawaban</button><button class="btn" onClick=${()=>go(i)}>Ulangi</button></div>
+${r!==null&&h`<div class=${"fade mt-4 p-4 rounded-xl "+(r?"bg-emerald-500/15":"bg-rose-500/15")}><b>${r?"✅ Benar!":"❌ Belum tepat."}</b><p class="text-sm mt-1">${T.e}</p>${!r&&h`<div class="mt-2 text-sm font-mono">Jurnal yang benar:<br/>${T.d} ${rp(T.v)} (D)<br/>　${T.k} ${rp(T.v)} (K)</div>`}</div>`}</div>
+<div class="flex justify-between"><button class="btn" disabled=${i===0} onClick=${()=>go(i-1)}>← Sebelumnya</button>
+${i<5?h`<button class="btn pri" onClick=${()=>go(i+1)}>Selanjutnya →</button>`:h`<button class="btn" onClick=${()=>{if(confirm("Reset skor simulasi?")){up(s=>({...s,sim:{}}));go(0)}}}>🔄 Reset Simulasi</button>`}</div></div>`}
+
+function Calc({title,f,fn,formula,sign}){const[v,setV]=useState({});const res=fn(f.map((x,i)=>Number(v[i])||0));
+return h`<div class="card p-5"><h3 class="font-bold">${title}</h3><p class="soft p-2 my-2 text-sm font-mono">${formula}</p>
+<div class="grid grid-cols-2 gap-2">${f.map((x,i)=>h`<label key=${i} class="text-xs font-semibold">${x}<input type="number" value=${v[i]||""} onChange=${e=>setV({...v,[i]:e.target.value})} placeholder="0"/></label>`)}</div>
+<div class="mt-3 p-3 rounded-xl bg-emerald-500/15 flex justify-between font-bold"><span>Hasil</span><span>${rp(res)}</span></div>
+<button class="btn mt-2 !py-1 text-sm" onClick=${()=>setV({})}>Reset</button></div>`}
+function Rumus(){return h`<div class="fade space-y-4"><h2 class="text-2xl font-bold">🧮 Rumus Akuntansi + Kalkulator</h2><p class="mut">Isi angka pada setiap kartu, hasil dihitung otomatis.</p>
+<div class="grid md:grid-cols-2 gap-4">
+<${Calc} title="Pembelian Bersih" formula="Pembelian + Beban Angkut − Retur − Potongan" f=${["Pembelian","Beban Angkut","Retur Pembelian","Potongan Pembelian"]} fn=${a=>a[0]+a[1]-a[2]-a[3]}/>
+<${Calc} title="Harga Pokok Penjualan (HPP)" formula="Persediaan Awal + Pembelian Bersih − Persediaan Akhir" f=${["Persediaan Awal","Pembelian Bersih","Persediaan Akhir"]} fn=${a=>a[0]+a[1]-a[2]}/>
+<${Calc} title="Penjualan Bersih" formula="Penjualan − Retur Penjualan − Potongan Penjualan" f=${["Penjualan","Retur Penjualan","Potongan Penjualan"]} fn=${a=>a[0]-a[1]-a[2]}/>
+<${Calc} title="Laba Kotor" formula="Penjualan Bersih − HPP" f=${["Penjualan Bersih","HPP"]} fn=${a=>a[0]-a[1]}/></div>
+<div class="card p-4 text-sm mut">💡 Tips: hitung Pembelian Bersih dulu, lalu HPP, lalu Laba Kotor bersama Penjualan Bersih.</div></div>`}
+
+function Game({up}){useEffect(()=>{window.onGameSave=s=>up(x=>({...x,game:{done:s.done,xp:s.xp,coins:s.coins,ok:s.ok,bad:s.bad}}));window.gameHome();return()=>{window.gameStop();window.onGameSave=null}},[]);
+return h`<div class="space-y-3"><div><h2 class="text-2xl font-bold">🎮 Accounting Adventure</h2><p class="mut text-sm">Praktikkan materi lewat game: selesaikan 9 level dan mini game. Progress tersimpan otomatis.</p></div><div class="gm" id="gm-root"></div></div>`}
+
+function Eval({p,up,go}){const pr=progress(p),sc=Object.values(p.sim).filter(Boolean).length,q=p.game,gd=q?Object.keys(q.done||{}).length:0,pd=q?predikat(Math.round(gd/9*100)):["Belum ada nilai","—"];const LM=[[0,2],[3],[4],[3,5],[3],[3],[7],[3],[3]];
+const rec=new Set();if(q)LM.forEach((m,i)=>{if(q.done[i]==null)m.forEach(x=>rec.add(x))});MATERI.forEach((m,i)=>{if(!p.read.includes(i))rec.add(i)});
+const R=[...rec].sort((a,b)=>a-b);
+const St=({l,v})=>h`<div class="card p-4"><div class="mut text-sm">${l}</div><div class="text-2xl font-bold">${v}</div></div>`;
+return h`<div class="fade space-y-4"><h2 class="text-2xl font-bold">📈 Evaluasi Hasil Belajar</h2>
+<div class="card p-5"><div class="flex justify-between font-semibold mb-2"><span>Progress Belajar</span><span>${pr}%</span></div><${Bar} v=${pr}/></div>
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><${St} l="Materi selesai" v=${p.read.length+"/9"}/><${St} l="Skor simulasi" v=${sc+"/6"}/><${St} l="Level game" v=${q?gd+"/9":"–"}/><${St} l="Predikat" v=${pd[1]+" "+pd[0]}/></div>
+<div class="card p-5"><h3 class="font-bold mb-2">📌 Rekomendasi Materi untuk Dipelajari</h3>${R.length?h`<ul class="space-y-2">${R.map(i=>h`<li key=${i} class="soft p-3 flex justify-between items-center gap-2"><span>${MATERI[i].i} ${MATERI[i].t}</span><button class="btn !py-1 text-sm" onClick=${go}>Buka</button></li>`)}</ul>`:h`<p>🎉 Semua materi sudah selesai dan tidak ada topik lemah. Pertahankan!</p>`}${!q&&h`<p class="mut text-sm mt-3">Mainkan game untuk mendapatkan rekomendasi yang lebih akurat.</p>`}</div>
+<button class="btn" onClick=${()=>{if(confirm("Hapus semua progress belajar?"))up(()=>init)}}>🗑 Reset Semua Progress</button></div>`}
+
+function App(){const[p,setP]=useState(load);const[pg,setPg]=useState("home");const[open,setOpen]=useState(false);
+useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}},[p]);
+const up=f=>setP(s=>typeof f==="function"?f(s):f);const go=x=>{setPg(x);window.scrollTo({top:0,behavior:"smooth"})};
+const pr=progress(p);
+const body=pg==="home"?h`<${Home} go=${go} p=${p}/>`:pg==="materi"?h`<${Materi} p=${p} up=${up}/>`:pg==="siklus"?h`<${Siklus} p=${p} up=${up}/>`:pg==="sim"?h`<${Sim} p=${p} up=${up}/>`:pg==="rumus"?h`<${Rumus}/>`:pg==="game"?h`<${Game} up=${up}/>`:h`<${Eval} p=${p} up=${up} go=${()=>go("materi")}/>`;
+return h`<div class="lg:flex min-h-screen">
+<aside class="lg:w-64 lg:h-screen lg:sticky lg:top-0 p-3 lg:p-5 bg-[var(--card)] border-b lg:border-r border-[var(--bd)]">
+<div class="flex items-center justify-between"><div class="font-extrabold text-lg">📒 AkuntansiDagang</div><button class="lg:hidden btn !py-1" onClick=${()=>setOpen(!open)}>${open?"✕":"☰"}</button></div>
+<nav class=${"nav mt-3 flex-col gap-1 "+(open?"flex":"hidden lg:flex")}>${PAGES.map(x=>h`<a key=${x[0]} class=${pg===x[0]?"on":""} onClick=${()=>{go(x[0]);setOpen(false)}}><span>${x[2]}</span>${x[1]}</a>`)}</nav>
+<div class="mt-4 hidden lg:block text-sm"><div class="flex justify-between mb-1"><span class="mut">Progress</span><b>${pr}%</b></div><${Bar} v=${pr}/></div></aside>
+<main class="flex-1 p-4 md:p-8 max-w-5xl w-full mx-auto"><div class="fade" key=${pg}>${body}</div></main></div>`}
+ReactDOM.createRoot(document.getElementById("root")).render(h`<${App}/>`);
+</script>
+<script>
+const $=s=>document.querySelector(s),GR=()=>document.getElementById('gm-root');
+const AC=['Kas','Persediaan Barang Dagang','Peralatan','Sewa Dibayar di Muka','Utang Dagang','Utang Gaji','Modal','Prive','Penjualan','Pembelian','Beban Gaji','Beban Sewa','Beban Operasional','Beban Penyusutan Peralatan','Akumulasi Penyusutan Peralatan','Ikhtisar Laba Rugi'];
+const pick=(q,o,a,e)=>({t:'pick',q,o,a,e}),sort=(q,b,it,e)=>({t:'sort',q,b,it,e}),jr=(q,d,k,n,e)=>({t:'jr',q,d,k,n,e}),calc=(q,a,e)=>({t:'calc',q,a,e});
+const L=[
+{n:'Membangun Toko',m:'Perusahaan dagang membeli barang jadi lalu menjualnya kembali tanpa mengubah bentuknya. Laba berasal dari selisih harga jual dan harga beli. Perusahaan jasa menjual layanan, bukan barang.',tasks:[
+pick('Ciri utama perusahaan dagang?',['Membeli barang lalu menjual kembali','Mengolah bahan baku jadi produk','Hanya menjual layanan konsultasi'],0,'Perusahaan dagang tidak mengolah barang; ia membeli dan menjual kembali.'),
+sort('Seret/tap aktivitas ke jenis perusahaannya.',['Dagang','Jasa'],[['Membeli barang untuk dijual kembali',0],['Memberikan layanan konsultasi',1],['Menjual barang dagang kepada konsumen',0],['Menerima jasa servis AC',1]],'Membeli dan menjual barang = dagang; layanan = jasa.')],
+s:'Ringkas: dagang = beli-jual barang; ada akun Persediaan, Pembelian, Penjualan, dan HPP.'},
+{n:'Mengenali Transaksi',m:'Setiap transaksi harus punya bukti: faktur (jual/beli kredit), nota (tunai), kuitansi (penerimaan uang), bukti kas keluar/masuk.',tasks:[
+sort('Kelompokkan dokumen berdasarkan jenis transaksinya.',['Pembelian','Penjualan','Kas Masuk','Kas Keluar'],[['Faktur dari pemasok: beli 50 kaos',0],['Faktur ke pelanggan: jual 10 kaos',1],['Kuitansi pelunasan piutang diterima',2],['Bukti pembayaran listrik',3]],'Faktur pemasok = pembelian, faktur pelanggan = penjualan, kuitansi diterima = kas masuk, bukti bayar = kas keluar.')],
+s:'Ringkas: bukti transaksi adalah dasar pencatatan jurnal.'},
+{n:'Master Jurnal',m:'Jurnal mencatat transaksi dengan debit dan kredit sama besar. Metode periodik: pembelian dicatat di akun Pembelian. Jurnal khusus: penjualan, pembelian, kas masuk, kas keluar; sisanya jurnal umum.',tasks:[
+jr('Beli barang dagang tunai Rp2.000.000','Pembelian','Kas',2000000,'Pembelian bertambah (debit), Kas berkurang (kredit).'),
+jr('Jual barang dagang tunai Rp3.500.000','Kas','Penjualan',3500000,'Kas bertambah (debit), pendapatan penjualan bertambah (kredit).'),
+jr('Beli barang dagang kredit Rp1.500.000','Pembelian','Utang Dagang',1500000,'Pembelian di debit, kewajiban ke pemasok di kredit.'),
+pick('Penjualan barang secara kredit dicatat di jurnal…',['Penjualan','Kas masuk','Umum'],0,'Penjualan kredit masuk jurnal penjualan.')],
+s:'Ringkas: tentukan akun, sisi debit/kredit, nominal, dan jenis jurnal.'},
+{n:'Buku Besar Challenge',m:'Posting memindahkan angka dari jurnal ke akun buku besar. Saldo normal: aset & beban di debit; kewajiban, modal, pendapatan di kredit.',tasks:[
+sort('Posting setiap sisi transaksi ke akun yang benar.',['Kas','Utang Dagang','Penjualan','Pembelian'],[['Jual tunai, sisi kredit',2],['Beli kredit, sisi kredit',1],['Beli tunai, sisi debit',3],['Jual tunai, sisi debit',0]],'Sisi debit/kredit mengikuti jurnal; akunnya yang dituju.'),
+calc('Kas: debit Rp10.000.000 (modal) + Rp3.500.000, kredit Rp2.000.000. Saldo kas?',11500000,'13.500.000 − 2.000.000 = 11.500.000 (saldo debit).')],
+s:'Ringkas: posting = salin ke akun, lalu hitung saldo.'},
+{n:'Neraca Saldo',m:'Neraca saldo mendaftar saldo semua akun; total debit harus sama dengan total kredit. Jika tidak, periksa posting dan penjumlahan.',tasks:[
+sort('Letakkan saldo akun di kolom normalnya.',['Debit','Kredit'],[['Kas',0],['Pembelian',0],['Penjualan',1],['Utang Dagang',1],['Modal',1],['Prive',0]],'Aset, beban (termasuk pembelian), dan prive di debit; sisanya kredit.'),
+calc('Kas 11.500.000; Pembelian 3.500.000. Kredit: Penjualan 3.500.000, Utang 1.500.000, Modal 10.000.000. Total debit?',15000000,'11.500.000 + 3.500.000 = 15.000.000 = total kredit.'),
+pick('Total debit ≠ kredit. Langkah pertama?',['Ubah saldo modal','Periksa ulang penjumlahan & posting','Abaikan selisih'],1,'Cari kesalahan hitung/posting sebelum mengubah apa pun.')],
+s:'Ringkas: neraca saldo menguji keseimbangan, bukan jaminan bebas salah.'},
+{n:'Detektif Penyesuaian',m:'Jurnal penyesuaian menyesuaikan saldo akhir periode: beban dibayar di muka, beban yang masih harus dibayar, penyusutan, dan persediaan akhir.',tasks:[
+jr('Gaji Rp500.000 sudah menjadi beban tetapi belum dibayar','Beban Gaji','Utang Gaji',500000,'Beban diakui (debit), kewajiban muncul (kredit).'),
+calc('Sewa 12 bulan Rp3.600.000 dibayar 1 Okt. Terpakai sampai 31 Des (3 bulan)?',900000,'3.600.000 ÷ 12 × 3 = 900.000.'),
+jr('Sewa terpakai Rp900.000','Beban Sewa','Sewa Dibayar di Muka',900000,'Sebagian aset sewa dibayar di muka menjadi beban.'),
+calc('Peralatan Rp6.000.000, umur 5 tahun, tanpa residu. Penyusutan per tahun?',1200000,'6.000.000 ÷ 5 = 1.200.000.'),
+jr('Penyusutan peralatan Rp1.200.000','Beban Penyusutan Peralatan','Akumulasi Penyusutan Peralatan',1200000,'Beban penyusutan di debit, akumulasi (kontra aset) di kredit.')],
+s:'Ringkas: penyesuaian memastikan prinsip pengakuan beban dan pendapatan.'},
+{n:'Financial Report Master',m:'Penjualan bersih = penjualan − retur − potongan. Pembelian bersih = pembelian + ongkir − retur − potongan. HPP = persediaan awal + pembelian bersih − persediaan akhir.',tasks:[
+calc('Penjualan 20.000.000, retur 500.000, potongan 500.000. Penjualan bersih?',19000000,'20.000.000 − 500.000 − 500.000.'),
+calc('Pembelian 12.000.000, ongkir 400.000, retur 300.000, potongan 100.000. Pembelian bersih?',12000000,'12.000.000 + 400.000 − 300.000 − 100.000.'),
+calc('Persediaan awal 3.000.000, akhir 2.500.000. HPP?',12500000,'3.000.000 + 12.000.000 − 2.500.000.'),
+calc('Laba kotor?',6500000,'19.000.000 − 12.500.000.'),
+calc('Beban operasi 2.000.000. Laba bersih?',4500000,'6.500.000 − 2.000.000.'),
+calc('Modal awal 10.000.000, prive 1.000.000. Modal akhir (laporan perubahan modal)?',13500000,'10.000.000 + 4.500.000 − 1.000.000.')],
+s:'Ringkas: laba rugi → perubahan modal → neraca.'},
+{n:'Final Boss: Closing the Books',m:'Jurnal penutup menolkan akun sementara (pendapatan, beban, prive) lewat Ikhtisar Laba Rugi dan memindahkan hasilnya ke Modal.',tasks:[
+jr('Tutup pendapatan penjualan Rp19.000.000','Penjualan','Ikhtisar Laba Rugi',19000000,'Akun pendapatan didebit, saldonya pindah ke Ikhtisar Laba Rugi (kredit).'),
+jr('Tutup beban operasional Rp2.000.000','Ikhtisar Laba Rugi','Beban Operasional',2000000,'Beban dikredit, Ikhtisar didebit.'),
+jr('Tutup laba bersih Rp4.500.000','Ikhtisar Laba Rugi','Modal',4500000,'Laba menambah modal (kredit).'),
+jr('Tutup prive Rp1.000.000','Modal','Prive',1000000,'Prive dikredit sampai nol, modal didebit.')],
+s:'Ringkas: setelah penutupan hanya akun riil yang punya saldo.'},
+{n:'Business Tycoon',m:'Jalankan satu siklus penuh: identifikasi, jurnal, posting, neraca saldo, penyesuaian, laporan, penutupan.',tasks:[
+pick('Faktur dari pemasok untuk barang dagang kredit adalah bukti…',['Penjualan','Pembelian','Kas masuk'],1,'Faktur pemasok = pembelian.'),
+jr('Beli barang dagang kredit Rp4.000.000','Pembelian','Utang Dagang',4000000,'Debit Pembelian, kredit Utang Dagang.'),
+calc('Kas debit 8.000.000 dan kredit 3.000.000. Saldo kas?',5000000,'8.000.000 − 3.000.000.'),
+jr('Penyusutan peralatan Rp800.000','Beban Penyusutan Peralatan','Akumulasi Penyusutan Peralatan',800000,'Penyesuaian akhir periode.'),
+calc('HPP: persediaan awal 1.000.000, pembelian bersih 9.000.000, akhir 2.000.000. Laba kotor jika penjualan bersih 15.000.000?',7000000,'HPP = 8.000.000; laba kotor = 15.000.000 − 8.000.000.'),
+jr('Tutup laba bersih Rp3.000.000','Ikhtisar Laba Rugi','Modal',3000000,'Laba menambah modal.')],
+s:'Selamat! Anda menguasai siklus akuntansi dagang.'}];
+const ACH={first:['First Transaction','Jawab benar pertama'],jm:['Journal Master','Selesaikan Level 3'],pm:['Profit Maker','Selesaikan Level 7'],star:['Perfectionist','Raih 3 bintang'],ag:['Accounting Genius','Selesaikan 9 level'],bt:['Business Tycoon','Selesaikan Level 9']};
+let S={name:'Pengusaha',xp:0,coins:50,en:5,ts:Date.now(),done:{},ach:[],ok:0,bad:0,lb:[],mute:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('aa1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('aa1',JSON.stringify(S))}catch(e){}window.onGameSave&&window.onGameSave(S)};
+const lvl=()=>Math.floor(S.xp/100)+1;
+function regen(){const g=Math.floor((Date.now()-S.ts)/30000);if(g>0){S.en=Math.min(5,S.en+g);S.ts=Date.now()}}
+// audio
+let ac,mi;const beep=(f,d=.15,t='sine')=>{if(S.mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const sfx=g=>g?(beep(660),setTimeout(()=>beep(880),120)):beep(160,.3,'sawtooth');
+function music(){clearInterval(mi);if(S.mute)return;let i=0;const n=[262,330,392,330,294,349,440,349];mi=setInterval(()=>beep(n[i++%8],.3,'triangle'),420)}
+function fly(t){const d=document.createElement('div');d.className='fly';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1200)}
+function unlock(k){if(!S.ach.includes(k)){S.ach.push(k);fly('🏅 '+ACH[k][0])}}
+function gain(xp,c){const b=lvl();S.xp+=xp;S.coins=Math.max(0,S.coins+c);if(c>0)fly('+'+c+' 🪙');if(lvl()>b)setTimeout(()=>fly('⬆ LEVEL UP '+lvl()),600)}
+// views
+function bar(){regen();return `<div class="gcard flex flex-wrap gap-3 items-center justify-between mb-3"><div><b>${S.name}</b> · Lv ${lvl()}<div class="w-40 h-2 bg-slate-700 rounded mt-1"><div class="h-2 bg-green-500 rounded" style="width:${S.xp%100}%"></div></div></div><div>🪙 ${S.coins} · ⭐ ${S.xp} XP · ⚡ ${S.en}/5</div><button class="gbtn2" onclick="tm()">${S.mute?'🔇':'🔊'}</button></div>`}
+function tm(){S.mute=!S.mute;save();music();home()}
+function home(){clearInterval(cur&&cur.iv);const nd=Object.keys(S.done).length;
+GR().innerHTML=bar()+`<h1 class="text-2xl font-extrabold text-yellow-300">🏪 Accounting Adventure: The Merchant’s Journey</h1>
+<div class="gcard my-3 flex gap-2 items-center"><span>Nama:</span><input value="${S.name}" onchange="S.name=this.value||'Pengusaha';save();home()" style="max-width:200px"></div>
+<div class="gcard mb-3">Progress: ${nd}/9 level<div class="h-2 bg-slate-700 rounded mt-1"><div class="h-2 bg-yellow-400 rounded" style="width:${nd/9*100}%"></div></div>
+<div class="flex gap-2 mt-3 flex-wrap"><button class="gbtn" onclick="start(next9())">▶ Continue Game</button><button class="gbtn2" onclick="materi()">📚 Materi</button><button class="gbtn2" onclick="mini()">🎮 Mini Games</button><button class="gbtn2" onclick="if(confirm('Reset semua progress?')){localStorage.removeItem('aa1');location.reload()}">Reset</button></div></div>
+<div class="grid grid-cols-3 gap-2 mb-3">${L.map((l,i)=>{const o=i==0||S.done[i-1]!=null,d=S.done[i];return `<button class="gcard ${d?'ok':''} ${o?'':'opacity-40'}" ${o?`onclick="start(${i})"`:'disabled'}><div class="text-xl">${o?(d?'✅':'🏬'):'🔒'}</div><div class="text-xs">Level ${i+1}</div><div class="text-sm font-bold">${l.n}</div><div>${d?'⭐'.repeat(d):''}</div></button>`}).join('')}</div>
+<div class="gcard mb-3"><b>🏅 Achievement</b><div class="text-sm mt-1">${Object.keys(ACH).map(k=>`<div>${S.ach.includes(k)?'🏅':'⬜'} ${ACH[k][0]} – ${ACH[k][1]}</div>`).join('')}</div></div>
+<div class="grid grid-cols-2 gap-2"><div class="gcard"><b>📊 Statistik</b><div class="text-sm">Benar: ${S.ok}<br>Salah: ${S.bad}</div></div><div class="gcard"><b>🏆 Leaderboard lokal</b><div class="text-sm">${S.lb.length?S.lb.map(e=>`${e.n}: ${e.s}`).join('<br>'):'Belum ada skor'}</div></div></div>`}
+const next9=()=>{for(let i=0;i<9;i++)if(S.done[i]==null)return i;return 8};
+function materi(){GR().innerHTML=bar()+`<button class="gbtn2 mb-3" onclick="home()">← Kembali</button>`+L.map((l,i)=>`<div class="gcard mb-2"><b>Level ${i+1}: ${l.n}</b><p class="text-sm mt-1">${l.m}</p></div>`).join('')}
+let cur=null;
+function start(i){regen();if(S.en<1){alert('Energi habis. Tunggu 30 detik per ⚡ atau coba mini game.');return}S.en--;save();cur={l:i,tasks:L[i].tasks,i:0,mis:0,pl:{}};intro()}
+function intro(){const l=L[cur.l];GR().innerHTML=bar()+`<div class="gcard"><h2 class="text-xl font-bold text-yellow-300">Level ${cur.l+1}: ${l.n}</h2><p class="my-2">${l.m}</p><p class="text-sm text-slate-300">Cara bermain: jawab tiap tantangan. Salah = −5 🪙 tapi boleh mencoba lagi. Tanpa salah = 3 bintang + bonus.</p><button class="gbtn mt-3" onclick="task()">Mulai</button> <button class="gbtn2" onclick="home()">Batal</button></div>`}
+function opts(sel){return `<option value="">– pilih akun –</option>`+AC.map(a=>`<option>${a}</option>`).join('')}
+function task(){const t=cur.tasks[cur.i];cur.pl={};cur.sel=null;cur.done=false;
+let b='';
+if(t.t=='pick')b=t.o.map((o,k)=>`<button class="gcard w-full text-left mb-2" onclick="chk(${k})">${o}</button>`).join('');
+if(t.t=='jr')b=`<div class="grid grid-cols-2 gap-2"><label>Debit<select id="d">${opts()}</select></label><label>Kredit<select id="k">${opts()}</select></label></div><label class="block mt-2">Nominal (Rp)<input id="n" type="number" inputmode="numeric"></label><button class="gbtn mt-3" onclick="chk()">Periksa</button>`;
+if(t.t=='calc')b=`<input id="n" type="number" inputmode="numeric" placeholder="Jawaban"><input id="ex" placeholder="Kalkulator, mis. 20000000-500000" class="mt-2" onchange="try{this.value=Function('return '+this.value.replace(/[^0-9+\\-*/(). ]/g,''))()}catch(e){}"><button class="gbtn mt-3" onclick="chk()">Periksa</button>`;
+if(t.t=='sort')b=`<div id="sp"></div><div class="grid grid-cols-2 gap-2 mt-2">${t.b.map((x,k)=>`<div class="bkt" ondragover="event.preventDefault()" ondrop="drop(event,${k})" onclick="put(${k})"><b class="text-sm">${x}</b><div id="b${k}"></div></div>`).join('')}</div><button class="gbtn mt-3" onclick="chk()">Periksa</button>`;
+GR().innerHTML=bar()+`<div class="gcard"><div class="text-sm text-slate-300">Level ${cur.l+1} · soal ${cur.i+1}/${cur.tasks.length}${cur.mini?' · ⏱ <span id="tm">'+cur.left+'</span>s':''}</div><h3 class="font-bold my-2">${t.q}</h3>${b}<div id="fb" class="mt-3"></div></div>`;
+if(t.t=='sort')paint()}
+function paint(){const t=cur.tasks[cur.i];$('#sp').innerHTML=t.it.map((x,k)=>cur.pl[k]!=null?'':`<span class="chip ${cur.sel===k?'sel':''}" draggable="true" ondragstart="event.dataTransfer.setData('t',${k})" onclick="cur.sel=${k};paint()">${x[0]}</span>`).join('');t.b.forEach((_,j)=>$('#b'+j).innerHTML=t.it.map((x,k)=>cur.pl[k]===j?`<span class="chip" onclick="event.stopPropagation();delete cur.pl[${k}];paint()">${x[0]}</span>`:'').join(''))}
+function drop(e,j){e.preventDefault();cur.pl[+e.dataTransfer.getData('t')]=j;paint()}
+function put(j){if(cur.sel!=null){cur.pl[cur.sel]=j;cur.sel=null;paint()}}
+function chk(a){if(cur.done)return;const t=cur.tasks[cur.i];let ok=false;
+if(t.t=='pick')ok=a===t.a;
+if(t.t=='jr')ok=$('#d').value==t.d&&$('#k').value==t.k&&+$('#n').value==t.n;
+if(t.t=='calc')ok=+$('#n').value==t.a;
+if(t.t=='sort'){if(Object.keys(cur.pl).length<t.it.length){$('#fb').innerHTML='Tempatkan semua item dulu.';return}ok=t.it.every((x,k)=>cur.pl[k]===x[1])}
+sfx(ok);
+if(ok){cur.done=true;S.ok++;if(!S.ach.includes('first'))unlock('first');gain(10,5);$('#fb').innerHTML=`<div class="gcard ok pop">✅ Benar! ${t.e}</div><button class="gbtn mt-2" onclick="adv()">Lanjut</button>`}
+else{S.bad++;cur.mis++;S.coins=Math.max(0,S.coins-5);$('#fb').innerHTML=`<div class="gcard bad">❌ Belum tepat. Coba lagi. Petunjuk: ${t.e}</div>`}
+save()}
+function adv(){cur.i++;if(cur.i<cur.tasks.length)return task();cur.mini?endMini():fin()}
+function fin(){const i=cur.l,st=cur.mis==0?3:cur.mis<=2?2:1,l=L[i];const first=S.done[i]==null;S.done[i]=Math.max(S.done[i]||0,st);
+gain(30*st+(first?20:0),20*st+(cur.mis==0?30:0));
+if(i==2)unlock('jm');if(i==6)unlock('pm');if(i==8)unlock('bt');if(st==3)unlock('star');if(Object.keys(S.done).length==9)unlock('ag');
+S.lb.push({n:S.name,s:S.xp+S.coins});S.lb=S.lb.sort((a,b)=>b.s-a.s).slice(0,5);save();sfx(true);
+GR().innerHTML=bar()+`<div class="gcard text-center pop"><div class="text-5xl">🎉</div><h2 class="text-2xl font-bold text-yellow-300">Level ${i+1} Selesai!</h2><div class="text-4xl my-2">${'⭐'.repeat(st)}</div><p>Kesalahan: ${cur.mis}${cur.mis==0?' · Bonus tanpa salah!':''}</p><p class="my-3 text-left">📘 ${l.s}</p><button class="gbtn" onclick="${i<8?`start(${i+1})`:'home()'}">${i<8?'Level berikutnya':'Ke Dashboard'}</button> <button class="gbtn2" onclick="home()">Dashboard</button></div>`}
+// mini games
+function mini(){GR().innerHTML=bar()+`<button class="gbtn2 mb-3" onclick="home()">← Kembali</button><div class="grid gap-2">
+<button class="gcard text-left" onclick="mg('quiz')">❓ Accounting Quiz – 10 soal pilihan ganda, 90 detik</button>
+<button class="gcard text-left" onclick="mg('speed')">⚡ Speed Journal – jurnal secepat mungkin, 90 detik</button>
+<button class="gcard text-left" onclick="mg('profit')">💰 Calculate the Profit – hitung laba, 120 detik</button></div><p class="text-sm mt-3 text-slate-400">Mini game tidak memakai energi dan memberi koin bonus.</p>`}
+function mg(k){const all=L.flatMap(l=>l.tasks),f=t=>all.filter(x=>x.t==t),sh=a=>[...a].sort(()=>Math.random()-.5);
+const set=k=='quiz'?sh(QZ.map(x=>pick(x[1],x[2],x[3],x[4]))):k=='speed'?sh(f('jr')):L[6].tasks.concat(L[4].tasks.filter(x=>x.t=='calc'));
+cur={l:-1,mini:k,tasks:set,i:0,mis:0,pl:{},left:k=='profit'?120:90,sc:0};
+cur.iv=setInterval(()=>{cur.left--;const e=$('#tm');if(e)e.textContent=cur.left;if(cur.left<=0){clearInterval(cur.iv);endMini()}},1000);task()}
+function endMini(){clearInterval(cur.iv);const n=Math.max(0,cur.i-cur.mis);gain(n*5,n*5);save();sfx(true);GR().innerHTML=bar()+`<div class="gcard text-center pop"><h2 class="text-xl font-bold text-yellow-300">Mini game selesai</h2><p class="my-2">Soal terjawab: ${cur.i} · Kesalahan: ${cur.mis} · Bonus ${n*5} 🪙</p><button class="gbtn" onclick="mini()">Main lagi</button> <button class="gbtn2" onclick="home()">Dashboard</button></div>`}
+document.addEventListener('click',()=>{if(!S.mute&&!mi)music()},{once:true});
+window.gameHome=()=>{window.onGameSave&&window.onGameSave(S);home()};window.gameStop=()=>{clearInterval(cur&&cur.iv);clearInterval(mi);mi=null};
+</script></body></html>
